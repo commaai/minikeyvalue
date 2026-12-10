@@ -274,7 +274,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					good = true
 					break
 				}
-				fmt.Printf("volume returned 404: %s\n", remote)
+				fmt.Printf("volume returned not found: %s\n", remote)
 			}
 			// if not found on any volume servers, fail before the redirect
 			if !good {
