@@ -267,6 +267,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				found, err := remote_head(remote, a.voltimeout, auth)
 				if err != nil {
 					lookupFailed = true
+					fmt.Printf("volume lookup error: %s: %v\n", remote, err)
 					continue
 				}
 				if found {
@@ -279,7 +280,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if !good {
 				w.Header().Set("Content-Length", "0")
 				if lookupFailed {
-					fmt.Printf("volume lookup failed: %s\n", key)
+					fmt.Printf("no available volumes: %s\n", key)
 					w.WriteHeader(503)
 				} else {
 					fmt.Printf("not found on any volumes: %s\n", key)
