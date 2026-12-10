@@ -261,20 +261,31 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 			// check the volume servers in a random order
 			good := false
+			lookupFailed := false
 			for _, vn := range rand.Perm(len(rec.rvolumes)) {
 				remote = fmt.Sprintf("http://%s%s", rec.rvolumes[vn], key2path(key))
-				found, _ := remote_head(remote, a.voltimeout, auth)
+				found, err := remote_head(remote, a.voltimeout, auth)
+				if err != nil {
+					lookupFailed = true
+					fmt.Printf("volume lookup error: %s: %v\n", remote, err)
+					continue
+				}
 				if found {
 					good = true
 					break
 				}
-				fmt.Printf("not found, request timeout: %s\n", remote)
+				fmt.Printf("volume returned not found: %s\n", remote)
 			}
 			// if not found on any volume servers, fail before the redirect
 			if !good {
-				fmt.Printf("not found on any volumes: %s\n", key)
 				w.Header().Set("Content-Length", "0")
-				w.WriteHeader(410)
+				if lookupFailed {
+					fmt.Printf("no available volumes: %s\n", key)
+					w.WriteHeader(503)
+				} else {
+					fmt.Printf("not found on any volumes: %s\n", key)
+					w.WriteHeader(410)
+				}
 				return
 			}
 			// note: this can race and fail, but in that case the client will handle the retry

@@ -226,5 +226,8 @@ func remote_head(remote string, timeout time.Duration, auth string) (bool, error
 		return false, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != 200 && resp.StatusCode != 404 {
+		return false, fmt.Errorf("remote_head: unexpected HTTP status %d", resp.StatusCode)
+	}
 	return resp.StatusCode == 200, nil
 }
